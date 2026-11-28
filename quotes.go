@@ -482,7 +482,14 @@ func (q *Quotes) promptEntry(existing Quote, isNew bool) (Quote, error) {
 	if result.AUTHOR, err = promptRequired("Author:", existing.AUTHOR); err != nil {
 		return Quote{}, err
 	}
-	if result.LANGUAGE, err = prompt("Language:", existing.LANGUAGE); err != nil {
+
+	// Pre-fill the language: keep the old one, or else guess it from the quote text.
+	// The user can still edit it or press Enter to accept.
+	langSuggestion := existing.LANGUAGE
+	if langSuggestion == "" {
+		langSuggestion = detectLanguage(result.QUOTE)
+	}
+	if result.LANGUAGE, err = prompt("Language:", langSuggestion); err != nil {
 		return Quote{}, err
 	}
 

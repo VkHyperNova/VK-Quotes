@@ -24,7 +24,10 @@ func (q *Quotes) Report() {
 		Yellow + `%s` + Reset + // Commands
 		``
 
-	formattedLastQuote := FormatQuote(q.QUOTES[len(q.QUOTES)-1])
+	formattedLastQuote := "\nNo quotes yet.\n"
+	if n := len(q.QUOTES); n > 0 {
+		formattedLastQuote = FormatQuote(q.QUOTES[n-1])
+	}
 
 	commands := "\n< add, update, delete, read, search, dublicates, reset >\n"
 
