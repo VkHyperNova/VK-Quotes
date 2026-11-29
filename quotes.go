@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log"
 	"math/rand"
 	"os"
 	"sort"
@@ -33,11 +32,10 @@ type Quotes struct {
 
 func (q *Quotes) Add() error {
 
-	go func() {
-		if err := PlayMP3(); err != nil {
-			log.Printf("MP3 Playback Error: %v", err)
-		}
-	}()
+	// Sound is optional. If it fails, show why once, leave a gap, then continue.
+	if err := tryAudio(PlayMP3); err != nil {
+		fmt.Printf("%sSound unavailable: %v%s\n\n\n", Gray, err, Reset)
+	}
 
 	newQuote, err := q.promptEntry(Quote{}, true)
 	if err != nil {
