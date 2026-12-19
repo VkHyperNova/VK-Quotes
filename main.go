@@ -24,8 +24,8 @@ const (
 	driveMountPoint = "/media/veikko/VK DATA"
 	file            = "quotes.json"
 	baseDB          = "QUOTES"
-	baseLocal       = "DATABASES"
-	// baseLocal = "DEVELOPMENT"
+	// baseLocal       = "DATABASES"
+	baseLocal = "DEVELOPMENT"
 )
 
 var (

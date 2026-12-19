@@ -4,20 +4,26 @@ import "testing"
 
 func TestDetectLanguage(t *testing.T) {
 	tests := []struct {
-		name, text, want string
+		text string
+		want string
 	}{
-		{"english", "The only thing we have to fear is fear itself, and nothing else matters", "English"},
-		{"estonian", "Inimene on see, mida ta teeb, mitte see, mida ta ütleb, et ta teeb", "Estonian"},
-		{"russian", "Человек есть то, что он делает, а не то, что он говорит", "Russian"},
-		{"empty", "", ""},
-		{"numbers only", "12345 67890", ""},
+		{"The only thing we have to fear is fear itself.", "English"},
+		{"To be or not to be", "English"},
+		{"Be yourself; everyone else is already taken.", "English"},
+		{"Inimene on kõigi asjade mõõt.", "Estonian"},
+		{"Mida sa teed, seda sa saad", "Estonian"},
+		{"Kes ei riski, see ei joo šampanjat.", "Estonian"},
+		{"Человек есть мера всех вещей.", "Russian"},
+		{"Что посеешь, то и пожнёшь", "Russian"},
+		{"Привет, как дела?", "Russian"},
+		{"", ""},
+		{"!!! 123", ""},
 	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := detectLanguage(tt.text); got != tt.want {
-				t.Errorf("detectLanguage(%q) = %q, want %q", tt.text, got, tt.want)
-			}
-		})
+	for _, tc := range tests {
+		got := detectLanguage(tc.text)
+		if got != tc.want {
+			t.Errorf("detectLanguage(%q) = %q, want %q", tc.text, got, tc.want)
+		}
 	}
 }
 
@@ -28,7 +34,7 @@ func TestPromptEntry_LanguageSuggestion(t *testing.T) {
 			"The only thing we have to fear is fear itself, and nothing else matters",
 			"Someone", enter, enter, "n")
 
-		got, err := q.promptEntry(Quote{}, true)
+		got, err := q.promptQuoteEntry(Quote{}, true)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -46,7 +52,7 @@ func TestPromptEntry_LanguageSuggestion(t *testing.T) {
 			"The only thing we have to fear is fear itself, and nothing else matters",
 			"Someone", "Estonian", enter, "n")
 
-		got, err := q.promptEntry(Quote{}, true)
+		got, err := q.promptQuoteEntry(Quote{}, true)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -61,7 +67,7 @@ func TestPromptEntry_LanguageSuggestion(t *testing.T) {
 			AUTHOR: "A", LANGUAGE: "Estonian"}
 		calls := fakePrompt(t, enter, enter, enter, enter, enter)
 
-		if _, err := q.promptEntry(existing, false); err != nil {
+		if _, err := q.promptQuoteEntry(existing, false); err != nil {
 			t.Fatal(err)
 		}
 		if (*calls)[2].suggestion != "Estonian" {

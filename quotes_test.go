@@ -435,7 +435,7 @@ func TestPromptRequired_KeepsSuggestionOnEnter(t *testing.T) {
 func TestPromptDate(t *testing.T) {
 	t.Run("valid", func(t *testing.T) {
 		fakePrompt(t, "2026-03-04")
-		got, err := promptDate("Date:", "")
+		got, err := promptRequiredDate("Date:", "")
 		if err != nil || got != "2026-03-04" {
 			t.Errorf("got %q, %v", got, err)
 		}
@@ -443,7 +443,7 @@ func TestPromptDate(t *testing.T) {
 
 	t.Run("empty is allowed", func(t *testing.T) {
 		fakePrompt(t, "")
-		got, err := promptDate("Date:", "2026-01-01")
+		got, err := promptRequiredDate("Date:", "2026-01-01")
 		if err != nil || got != "" {
 			t.Errorf("got %q, %v; want empty", got, err)
 		}
@@ -454,7 +454,7 @@ func TestPromptDate(t *testing.T) {
 
 		var got string
 		var err error
-		captureStdout(t, func() { got, err = promptDate("Date:", "2026-01-01") })
+		captureStdout(t, func() { got, err = promptRequiredDate("Date:", "2026-01-01") })
 
 		if err != nil || got != "2026-02-03" {
 			t.Fatalf("got %q, %v; want 2026-02-03", got, err)
@@ -470,7 +470,7 @@ func TestPromptDate(t *testing.T) {
 
 	t.Run("cancel", func(t *testing.T) {
 		fakePrompt(t)
-		if _, err := promptDate("Date:", ""); !errors.Is(err, errCancelled) {
+		if _, err := promptRequiredDate("Date:", ""); !errors.Is(err, errCancelled) {
 			t.Errorf("got %v, want errCancelled", err)
 		}
 	})
@@ -480,7 +480,7 @@ func TestPromptEntry_New(t *testing.T) {
 	q := testQuotes()
 	calls := fakePrompt(t, "A new quote", "Someone", "English", enter)
 
-	got, err := q.promptEntry(Quote{}, true)
+	got, err := q.promptQuoteEntry(Quote{}, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -500,7 +500,7 @@ func TestPromptEntry_UpdateKeepsExistingOnEnter(t *testing.T) {
 	existing := q.QUOTES[0]
 	fakePrompt(t, enter, enter, enter, enter)
 
-	got, err := q.promptEntry(existing, false)
+	got, err := q.promptQuoteEntry(existing, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -513,7 +513,7 @@ func TestPromptEntry_UpdateCanClearDate(t *testing.T) {
 	q := testQuotes()
 	fakePrompt(t, enter, enter, enter, "")
 
-	got, err := q.promptEntry(q.QUOTES[0], false)
+	got, err := q.promptQuoteEntry(q.QUOTES[0], false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -529,7 +529,7 @@ func TestPromptEntry_UpdateDoesNotAssignNewID(t *testing.T) {
 	q := testQuotes()
 	fakePrompt(t, enter, enter, enter, enter)
 
-	got, err := q.promptEntry(q.QUOTES[1], false)
+	got, err := q.promptQuoteEntry(q.QUOTES[1], false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -542,7 +542,7 @@ func TestPromptEntry_CancelMidway(t *testing.T) {
 	q := testQuotes()
 	fakePrompt(t, "Only a quote") // author prompt gets Ctrl+C
 
-	got, err := q.promptEntry(Quote{}, true)
+	got, err := q.promptQuoteEntry(Quote{}, true)
 	if !errors.Is(err, errCancelled) {
 		t.Errorf("got %v, want errCancelled", err)
 	}

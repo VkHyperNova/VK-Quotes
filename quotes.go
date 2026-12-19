@@ -37,7 +37,7 @@ func (q *Quotes) Add() error {
 		fmt.Printf("%sSound unavailable: %v%s\n\n\n", Gray, err, Reset)
 	}
 
-	newQuote, err := q.promptEntry(Quote{}, true)
+	newQuote, err := q.promptQuoteEntry(Quote{}, true)
 	if err != nil {
 		return err
 	}
@@ -86,7 +86,7 @@ func (q *Quotes) Update() error {
 		return err
 	}
 
-	updated, err := q.promptEntry(q.QUOTES[index], false)
+	updated, err := q.promptQuoteEntry(q.QUOTES[index], false)
 	if err != nil {
 		return err
 	}
@@ -465,12 +465,8 @@ func (q *Quotes) deleteByID(id int) (bool, error) {
 	return true, q.Save()
 }
 
-func (q *Quotes) promptEntry(existing Quote, isNew bool) (Quote, error) {
+func (q *Quotes) promptQuoteEntry(existing Quote, isNew bool) (Quote, error) {
 	result := existing
-
-	if isNew {
-		result.ID = q.nextID()
-	}
 
 	var err error
 
@@ -481,26 +477,33 @@ func (q *Quotes) promptEntry(existing Quote, isNew bool) (Quote, error) {
 		return Quote{}, err
 	}
 
-	// Pre-fill the language: keep the old one, or else guess it from the quote text.
-	// The user can still edit it or press Enter to accept.
-	langSuggestion := existing.LANGUAGE
-	if langSuggestion == "" {
-		langSuggestion = detectLanguage(result.QUOTE)
+	suggestedLang := existing.LANGUAGE
+	if suggestedLang == "" {
+		suggestedLang = detectLanguage(result.QUOTE)
 	}
-	if result.LANGUAGE, err = prompt("Language:", langSuggestion); err != nil {
+	if result.LANGUAGE, err = prompt("Language:", suggestedLang); err != nil {
 		return Quote{}, err
 	}
 
 	defDate := existing.DATE
-	if isNew && defDate == "" {
+	if defDate == "" {
 		defDate = time.Now().Format("02.01.2006")
 	}
-	if result.DATE, err = promptDate("Date (DD.MM.YYYY):", defDate); err != nil {
+	if result.DATE, err = promptRequiredDate("Date (DD.MM.YYYY):", defDate); err != nil {
 		return Quote{}, err
 	}
 
-	if result.WRITTEN_ON_PAPER, err = promptBool("Written on paper (y/n):", existing.WRITTEN_ON_PAPER); err != nil {
+	defWritten := "n"
+	if existing.WRITTEN_ON_PAPER {
+		defWritten = "y"
+	}
+	label := fmt.Sprintf("Written on paper (y/n) [default: %s]:", defWritten)
+	if result.WRITTEN_ON_PAPER, err = promptBool(label, existing.WRITTEN_ON_PAPER); err != nil {
 		return Quote{}, err
+	}
+
+	if isNew {
+		result.ID = q.nextID()
 	}
 
 	return result, nil
@@ -519,14 +522,15 @@ func promptRequired(label, suggestion string) (string, error) {
 	}
 }
 
-func promptDate(label, suggestion string) (string, error) {
+func promptRequiredDate(label, suggestion string) (string, error) {
 	for {
 		v, err := prompt(label, suggestion)
 		if err != nil {
 			return "", err
 		}
 		if v == "" {
-			return "", nil
+			fmt.Println(Gray + "   This field is required." + Reset)
+			continue
 		}
 		if _, perr := time.Parse("02.01.2006", v); perr != nil {
 			fmt.Println(Gray + "   Invalid date, use DD.MM.YYYY." + Reset)
